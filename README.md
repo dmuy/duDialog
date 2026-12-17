@@ -117,10 +117,11 @@ npm run build-theme  # custom theme from src/themes/_format.scss
 ```
 
 ## Screenshots
-![alt text](https://i.imgur.com/b0jmCzy.png "Confirmation dialog")
-![alt text](https://i.imgur.com/WdNqIt5.png "Confirmation dialog (dark)")
+<img width="488" alt="Confirmation dialog" src="screenshots/confirm.png">
+<img width="488" alt="Confirmation dialog (dark)" src="screenshots/confirm-dark.png">
 
-![alt text](https://i.imgur.com/fEgkxNW.png "Single select dialog")
+<img width="320" alt="Single selection dialog with search" src="screenshots/single-select.png">
+<img width="320" alt="Multiple selection dialog" src="screenshots/multiple-select.png">
+<img width="320" alt="Multiple selection dialog (dark)" src="screenshots/multiple-select-dark.png">
 
-![alt text](https://i.imgur.com/LR1Zffx.png "Multiple select dialog")
-![alt text](https://i.imgur.com/gutG6GD.png "Multiple select dialog (dark)")
+<img width="381" alt="Dialog loading, with the Don't show again checkbox" src="screenshots/loading.png">
