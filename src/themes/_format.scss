@@ -1,0 +1,10 @@
+// Custom theme template: set the name and color, then run `npm run build-theme`.
+// Pick a primary dark enough for white text on top of it.
+@use 'theme';
+
+@include theme.theme('yellow', #7c5800);
+
+// Any token can be overridden too:
+// @include theme.theme('yellow', #7c5800) {
+//     --dlg-secondary-container: #ffdea6;
+// }

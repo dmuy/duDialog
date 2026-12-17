@@ -1,466 +1,525 @@
 /*!Don't remove this!
- * duDialog plugin styles
- * 
+ * duDialog styles
+ *
  * Author: Dionlee Uy
  * Email: dionleeuy@gmail.com
  */
 
-@import url('https://fonts.googleapis.com/css?family=Roboto:400,500');
+@use 'sass:meta';
 
-$dlgOverlay: rgba(0,0,0,0.35);
-$dlgBg: #ffffff;
-$hoverBg: #f5f5f5;
-$activeBg: #e0e0e0;
-$selectedColor: #1e88e5;
-$checkColor: #ffffff;
-$actionColor: #3f51b5;
+@import url('https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap');
 
-$dlgBgDark: rgb(29,29,29);
-$hoverBgDark: rgba(255, 255, 255, 0.06);
-$activeBgDark: rgba(255, 255, 255, 0.1);
-$headerBgDark: #121212;
-$contentColorDark: rgba(255, 255, 255, 0.75);
-$actionColorDark: #2196f3;
+// Material 3 motion: emphasized easing
+$ease: cubic-bezier(.2, 0, 0, 1);
+$ease-decelerate: cubic-bezier(.05, .7, .1, 1);
+$ease-accelerate: cubic-bezier(.3, 0, .8, .15);
+// check mark of the checkboxes (18 × 18, centered)
+$check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9 7 12.5l7.5-7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+// Material 3 elevation level 3
+$shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
 
-$shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12);
-$borderRadius: 4px; // dialog & action
+/// Material 3 state layer: a tint of the text color shown on hover, focus and press
+/// @param {String} $layer Pseudo-element that draws the layer
+@mixin state-layer($layer: '::after') {
+    &#{$layer} {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .15s linear;
+    }
 
-.du-dialog {
-	font-family: Roboto, sans-serif;
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-	opacity: 0;
-	user-select: none;
-	background-color: transparent;
-	transition: background-color .2s linear, opacity .2s ease;
-	will-change: background-color, visibility, opacity;
-	overflow: hidden;
-	z-index: 999999;
-	
-	.dlg-wrapper {
-		position: relative;
-		min-width: 280px;
-		max-width: 90%;
-		max-height: 90%;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-around;
-		background-color: $dlgBg;
-		outline: none;
-		border-radius: $borderRadius;
-		transform: scale(.8);
-		transition: transform .18s cubic-bezier(.4,0,.2,1);
-		box-shadow: $shadow;
-		overflow: hidden;
-
-		.dlg-loader {
-			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			height: 4px;
-			pointer-events: none;
-			transform-origin: top;
-			transform: scaleY(0);
-			transition: transform .2s linear;
-
-			.loader-wrapper {
-				position: relative;
-				display: flex;
-				height: 100%;
-
-				.loading-buffer {
-					height: 100%;
-					width: 100%;
-					background-color: rgba($color: $selectedColor, $alpha: 0.4);
-				}
-
-				.loading-indicator {
-					position: absolute;
-					top: 0;
-					left: 0;
-					height: 100%;
-					width: 46.67%;
-					transform: translateX(-100%);
-					background-color: $selectedColor;
-				}
-			}
-		}
-	}
-	
-	.dlg-header {
-		padding: 16px 24px 8px;
-		font-size: 20px;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		line-height: 32px;
-		
-		.dlg-search {
-			display: block;
-			font-family: inherit;
-			font-size: 16px;
-			font-weight: normal;
-			line-height: 36px;
-			height: 36px;
-			margin-top: 8px;
-			width: 100%;
-			border: none;
-			outline: none;
-			color: inherit;
-			background-color: transparent;
-		}
-	}
-	
-	.dlg-content {
-		flex: 1 auto;
-		padding: 0 24px 20px 24px;
-		color: #757575;
-		font-size: 16px;
-		line-height: 24px;
-		letter-spacing: 0.03em;
-		border-top: 1px solid transparent;
-		overflow-x: hidden;
-		overflow-y: auto;
-		
-		&.content--scrolled { border-top: 1px solid #e0e0e0; }
-	}
-	
-	.dlg-select-item {
-		position: relative;
-		margin: 0 -24px;
-		padding: 0 24px;
-		cursor: pointer;
-		transition: background-color .2s linear;
-
-		&.select--group {
-			pointer-events: none;
-			line-height: 36px;
-			margin-top: 8px;
-			font-weight: 500;
-		}
-
-		&:not(.select-group):hover { background-color: $hoverBg; }
-
-		&:not(.select-group):active { background-color: $activeBg; }
-
-		.dlg-select-radio,
-		.dlg-select-checkbox {
-			position: absolute;
-			top: 12px;
-			height: 18px;
-			width: 18px;
-			opacity: 0;
-		}
-
-		.dlg-select-lbl {
-			position: relative;
-			display: inline-block;
-			padding-left: 40px;
-			margin: 0;
-			cursor: pointer;
-			
-			.select-item {
-				display: block;
-				line-height: 48px;
-			}
-		}
-		
-		.dlg-select-checkbox {
-			&  + .dlg-select-lbl::before {
-				content: '';
-				display: block;
-				position: absolute;
-				width: 16px;
-				height: 16px;
-				top: 50%;
-				left: 6px;
-				cursor: pointer;
-				border: 2px solid #757575;
-				transform: translateY(-50%);
-				border-radius: 2px;
-				box-sizing: content-box;
-				transition: all .2s cubic-bezier(0.0, 0.0, 0.2, 1);
-				will-change: border-color;
-			}
-
-			&:checked + .dlg-select-lbl::before {
-				background-color: $selectedColor;
-				border-color: $selectedColor;
-			}
-
-			& + .dlg-select-lbl::after {
-				content: '';
-				display: block;
-				position: absolute;
-				top: 50%;
-				left: 9px;
-				width: 12px;
-				height: 6px;
-				margin-top: -6px;
-				cursor: pointer;
-				border-left: 2px solid $checkColor;
-				border-bottom: 2px solid $checkColor;
-				box-sizing: content-box;
-				transition: all .2s cubic-bezier(0.0, 0.0, 0.2, 1);
-				transform: rotate(-45deg) scale(0);
-				will-change: transform;
-			}
-			
-			&:checked + .dlg-select-lbl::after {
-				transform: rotate(-45deg) scale(1);
-			}
-		}
-
-		&.item--nomatch { display: none; }
-
-		&.item--disabled {
-			cursor: default;
-
-			.dlg-select-lbl,
-			.dlg-select-lbl::before,
-			.dlg-select-lbl::after { cursor: default; }
-		}
-
-		.dlg-select-radio {
-			& + .dlg-select-lbl::before {
-				content: "";
-				display: block;
-				position: absolute;
-				height: 16px;
-				width: 16px;
-				top: 50%;
-				left: 6px;
-				cursor: pointer;
-				border: 2px solid #757575;
-				transform: translateY(-50%);
-				border-radius: 50%;
-				box-sizing: content-box;
-				transition: all .2s cubic-bezier(0.0, 0.0, 0.2, 1);
-				will-change: border-color;
-			}
-			
-			&:checked + .dlg-select-lbl::before { border-color: $selectedColor; }
-
-			& + .dlg-select-lbl::after {
-				content: '';
-				position: absolute;
-				top: 50%;
-				left: 11px;
-				width: 10px;
-				height: 10px;
-				margin-top: -5px;
-				cursor: pointer;
-				background-color: $selectedColor;
-				border-radius: 50%;
-				box-sizing: content-box;
-				transform: scale(0);
-				transform-origin: center;
-				transition: transform .28s cubic-bezier(.4,0,.2,1);
-				will-change: transform, background-color;
-			}
-			
-			&:checked + .dlg-select-lbl::after { transform: scale(1); }
-		}
-	}
-
-	.dlg-actions {
-		padding: 8px;
-		text-align: right;
-
-		.opt-out-grp {
-			position: relative;
-			display: flex;
-			margin: 0 16px 12px;
-			color: #757575;
-
-			label {
-				display: flex;
-				height: 20px;
-				padding-left: 16px;
-				margin: 0;
-				align-items: center;
-			}
-
-			input[type="checkbox"] {
-				height: 18px;
-				width: 18px;
-				opacity: 0;
-				margin: 0;
-
-				&  + label::before {
-					content: '';
-					display: block;
-					position: absolute;
-					width: 16px;
-					height: 16px;
-					top: 50%;
-					left: 6px;
-					cursor: pointer;
-					border: 2px solid #757575;
-					transform: translateY(-50%);
-					border-radius: 2px;
-					box-sizing: content-box;
-					transition: all .2s cubic-bezier(0.0, 0.0, 0.2, 1);
-					will-change: border-color;
-				}
-	
-				&:checked + label::before {
-					background-color: $selectedColor;
-					border-color: $selectedColor;
-				}
-	
-				& + label::after {
-					content: '';
-					display: block;
-					position: absolute;
-					top: 50%;
-					left: 9px;
-					width: 12px;
-					height: 6px;
-					margin-top: -6px;
-					cursor: pointer;
-					border-left: 2px solid $checkColor;
-					border-bottom: 2px solid $checkColor;
-					box-sizing: content-box;
-					transition: all .2s cubic-bezier(0.0, 0.0, 0.2, 1);
-					transform: rotate(-45deg) scale(0);
-					will-change: transform;
-				}
-				
-				&:checked + label::after {
-					transform: rotate(-45deg) scale(1);
-				}
-			}
-		}
-	}
-	
-	.dlg-action {
-		font-family: inherit;
-		font-size: 14px;
-		border: none;
-		cursor: pointer;
-		padding: 0 12px;
-		min-width: 72px;
-		line-height: 36px;
-		letter-spacing: 0.07em;
-		font-weight: 500;
-		color: $actionColor;
-		text-transform: uppercase;
-		background-color: transparent;
-		border-radius: $borderRadius;
-		outline: none;
-		transition: background-color .28s linear;
-		will-change: background-color;
-
-		&:not(:disabled):focus,
-		&:not(:disabled):hover { background-color: $hoverBg; }
-
-		&:not(:disabled):active { background-color: $activeBg; }
-
-		&:disabled {
-			cursor: default;
-			opacity: 0.5;
-		}
-
-		& + .dlg-action { margin-left: 8px; }
-	}
-	
-	&.dlg--open {
-		background-color: $dlgOverlay;
-		visibility: visible;
-		opacity: 1;
-		
-		.dlg-wrapper { transform: scale(1); }
-	}
-	
-	&.dlg--closing {
-		opacity: 0;
-		background-color: transparent;
-	}
-	
-	&.dlg--pulse { animation: dlgPulse 200ms; }
-
-	&.dlg--no-title {
-		.dlg-content { margin-top: 20px; }
-	}
-
-	&[dark="true"] {
-		.dlg-wrapper {
-			background-color: $dlgBgDark;
-		}
-
-		.dlg-header,
-		.dlg-content {
-			color: $contentColorDark;
-		}
-
-		&[selection="true"] .dlg-header {
-			background-color: $headerBgDark;
-		}
-
-		.dlg-content.content--scrolled {
-			border-top: 1px solid rgba(255, 255, 255, 0.1);
-		}
-
-		.opt-out-grp {
-			color: $contentColorDark;
-		}
-
-		.dlg-action {
-			color: $actionColorDark;
-		}
-
-		.dlg-action:not(:disabled):focus,
-		.dlg-action:not(:disabled):hover,
-		.dlg-select-item:hover {
-			background-color: $hoverBgDark;
-		}
-
-		.dlg-action:not(:disabled):active,
-		.dlg-select-item:active {
-			background-color: $activeBgDark;
-		}
-	}
-
-	&.dlg--loading {
-		.dlg-wrapper {
-			.dlg-loader {
-				transform: scaleY(1);
-
-				.loader-wrapper {
-					.loading-indicator {
-						animation: dlgLoading 1.45s infinite linear;
-					}
-				}
-			}
-		}
-	}
+    &:hover#{$layer} { opacity: .08; }
+    &:focus-visible#{$layer},
+    &:active#{$layer} { opacity: .12; }
 }
 
-@media (min-width: 600px) {
-	.du-dialog .dlg-wrapper { max-width: 560px; }	
+/// Checkbox drawn on a label's `::before` (box) and `::after` (check mark)
+/// @param {String} $input Selector of the input, followed by the label
+@mixin checkbox($input) {
+    #{$input} + label::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: var(--dlg-control-left);
+        width: 18px;
+        height: 18px;
+        margin-top: -9px;
+        border: 2px solid var(--dlg-on-surface-variant);
+        border-radius: 2px;
+        transition: background-color .15s linear, border-color .15s linear;
+    }
+
+    #{$input}:checked + label::before {
+        background-color: var(--dlg-primary);
+        border-color: var(--dlg-primary);
+    }
+
+    // check mark: a mask over the whole box, so it is centered on it exactly
+    #{$input} + label::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: var(--dlg-control-left);
+        width: 18px;
+        height: 18px;
+        margin-top: -9px;
+        background-color: var(--dlg-on-primary);
+        mask: $check-mark center / 18px 18px no-repeat;
+        transform: scale(0);
+        transition: transform .15s $ease;
+    }
+
+    #{$input}:checked + label::after { transform: scale(1); }
+}
+
+.du-dialog {
+    // Material 3 color tokens (baseline palette); themes and `#id` rules can override them
+    --dlg-primary: #65558f;
+    --dlg-on-primary: #fff;
+    --dlg-secondary-container: #e8def8;
+    --dlg-surface: #ece6f0; // surface container high
+    --dlg-surface-highest: #e6e0e9; // surface container highest
+    --dlg-on-surface: #1d1b20;
+    --dlg-on-surface-variant: #49454f;
+    --dlg-outline-variant: #cac4d0;
+    --dlg-scrim: rgba(0,0,0,.32);
+    --dlg-radius: 28px;
+    --dlg-control-left: 24px;
+
+    // `dark` option: Material 3 baseline dark palette; themes override the accents
+    &.dlg--dark {
+        --dlg-primary: #d0bcff;
+        --dlg-on-primary: #381e72;
+        --dlg-secondary-container: #4a4458;
+        --dlg-surface: #2b2930;
+        --dlg-surface-highest: #36343b;
+        --dlg-on-surface: #e6e0e9;
+        --dlg-on-surface-variant: #cac4d0;
+        --dlg-outline-variant: #49454f;
+    }
+
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Roboto, sans-serif;
+    visibility: hidden;
+    opacity: 0;
+    background-color: transparent;
+    transition: background-color .2s linear, opacity .15s linear, visibility 0s linear .2s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+    z-index: 999999;
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    .dlg-wrapper {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 280px;
+        max-width: min(560px, calc(100% - 48px));
+        max-height: calc(100% - 48px);
+        color: var(--dlg-on-surface);
+        background-color: var(--dlg-surface);
+        border-radius: var(--dlg-radius);
+        box-shadow: $shadow;
+        outline: none;
+        transform: translateY(-16px) scale(.92);
+        transform-origin: top center;
+        transition: transform .2s $ease-accelerate;
+        overflow: hidden;
+    }
+
+    // linear progress indicator (`setLoading`)
+    .dlg-loader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        pointer-events: none;
+        transform: scaleY(0);
+        transform-origin: top;
+        transition: transform .2s linear;
+        z-index: 1;
+
+        .loader-wrapper {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .loading-buffer {
+            height: 100%;
+            background-color: var(--dlg-secondary-container);
+        }
+
+        .loading-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 46.67%;
+            height: 100%;
+            background-color: var(--dlg-primary);
+            transform: translateX(-100%);
+        }
+    }
+
+    // headline (and the search field of selection dialogs)
+    .dlg-header {
+        flex-shrink: 0;
+        padding: 24px 24px 16px;
+    }
+
+    .dlg-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 32px;
+        letter-spacing: 0;
+        color: var(--dlg-on-surface);
+        overflow-wrap: anywhere;
+    }
+
+    .dlg-search-field {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 48px;
+        margin-top: 16px;
+        color: var(--dlg-on-surface-variant);
+        background-color: var(--dlg-surface-highest);
+        border-radius: 24px;
+
+        &:first-child { margin-top: 0; }
+
+        &:focus-within { box-shadow: inset 0 0 0 2px var(--dlg-primary); }
+
+        .dlg-search-icon {
+            display: flex;
+            margin: 0 12px 0 16px;
+
+            svg { display: block; }
+        }
+    }
+
+    .dlg-search {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0 16px 0 0;
+        font: inherit;
+        font-size: 16px;
+        line-height: 24px;
+        letter-spacing: .5px;
+        color: var(--dlg-on-surface);
+        background: transparent;
+        border: 0;
+        border-radius: 0 24px 24px 0;
+        outline: none;
+        appearance: none;
+
+        &::placeholder {
+            color: var(--dlg-on-surface-variant);
+            opacity: 1;
+        }
+
+        &::-webkit-search-cancel-button { cursor: pointer; }
+    }
+
+    // supporting text, or the selection list
+    .dlg-content {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0 24px;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: .25px;
+        color: var(--dlg-on-surface-variant);
+        border-top: 1px solid transparent;
+        border-bottom: 1px solid transparent;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        user-select: text;
+
+        // dividers once the content scrolls
+        &.content--scrolled { border-top-color: var(--dlg-outline-variant); }
+        &.content--more { border-bottom-color: var(--dlg-outline-variant); }
+
+        > :first-child { margin-top: 0; }
+        > :last-child { margin-bottom: 0; }
+    }
+
+    &.dlg--no-header .dlg-content { padding-top: 24px; }
+
+    // a dialog without buttons ends with the content
+    .dlg-wrapper > .dlg-content:last-child { padding-bottom: 24px; }
+
+    // selection list
+    &.dlg--selection {
+        .dlg-content {
+            padding: 0;
+            font-size: 16px;
+            line-height: 24px;
+            letter-spacing: .5px;
+            color: var(--dlg-on-surface);
+            user-select: none;
+        }
+
+        &.dlg--no-header .dlg-content { padding-top: 8px; }
+        .dlg-wrapper > .dlg-content:last-child { padding-bottom: 8px; }
+    }
+
+    .dlg-select-item {
+        position: relative;
+
+        &.select--group {
+            padding: 16px 24px 8px;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            letter-spacing: .1px;
+            color: var(--dlg-on-surface-variant);
+        }
+
+        &.item--nomatch { display: none; }
+
+        // the inputs stay focusable and readable by screen readers; the label draws them
+        > input {
+            position: absolute;
+            top: 50%;
+            left: var(--dlg-control-left);
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .dlg-select-lbl {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 56px;
+            padding: 8px 24px 8px calc(var(--dlg-control-left) + 20px + 16px);
+            margin: 0;
+            cursor: pointer;
+        }
+
+        // state layer of the row (the label's pseudo-elements draw the radio button or checkbox)
+        &:not(.select--group):not(.item--disabled) {
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background-color: var(--dlg-on-surface);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .15s linear;
+            }
+
+            &:hover::after { opacity: .08; }
+            &:active::after,
+            &:has(> input:focus-visible)::after { opacity: .12; }
+        }
+
+        &:has(> input:focus-visible) {
+            outline: 2px solid var(--dlg-primary);
+            outline-offset: -2px;
+        }
+
+        &.item--disabled .dlg-select-lbl {
+            cursor: default;
+            opacity: .38;
+        }
+
+        .select-item { display: block; }
+
+        // radio button
+        .dlg-select-radio {
+            + .dlg-select-lbl::before {
+                content: '';
+                display: block;
+                position: absolute;
+                top: 50%;
+                left: var(--dlg-control-left);
+                width: 20px;
+                height: 20px;
+                margin-top: -10px;
+                border: 2px solid var(--dlg-on-surface-variant);
+                border-radius: 50%;
+                transition: border-color .15s linear;
+            }
+
+            &:checked + .dlg-select-lbl::before { border-color: var(--dlg-primary); }
+
+            + .dlg-select-lbl::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: calc(var(--dlg-control-left) + 5px);
+                width: 10px;
+                height: 10px;
+                margin-top: -5px;
+                background-color: var(--dlg-primary);
+                border-radius: 50%;
+                transform: scale(0);
+                transition: transform .2s $ease;
+            }
+
+            &:checked + .dlg-select-lbl::after { transform: scale(1); }
+        }
+
+        // checkbox
+        @include checkbox('.dlg-select-checkbox');
+    }
+
+    // actions, and the "Don't show again" checkbox
+    .dlg-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
+        gap: 8px;
+        padding: 24px;
+
+        .opt-out-grp {
+            --dlg-control-left: 0px;
+
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin-right: auto;
+            font-size: 14px;
+            line-height: 20px;
+            letter-spacing: .25px;
+            color: var(--dlg-on-surface-variant);
+
+            input {
+                position: absolute;
+                top: 50%;
+                left: 0;
+                width: 18px;
+                height: 18px;
+                margin: -9px 0 0;
+                opacity: 0;
+            }
+
+            label {
+                position: relative;
+                display: flex;
+                align-items: center;
+                min-height: 40px;
+                padding-left: 18px + 16px;
+                cursor: pointer;
+            }
+
+            @include checkbox('.opt-out-cb');
+
+            .opt-out-cb:focus-visible + label::before {
+                outline: 2px solid var(--dlg-primary);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    &.dlg--selection .dlg-actions { padding-top: 16px; }
+
+    // text button
+    .dlg-action {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 48px;
+        height: 40px;
+        margin: 0;
+        padding: 0 12px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        letter-spacing: .1px;
+        color: var(--dlg-primary);
+        background: none;
+        border: 0;
+        border-radius: 20px;
+        outline: none;
+        cursor: pointer;
+        @include state-layer;
+
+        &:focus-visible {
+            outline: 2px solid var(--dlg-primary);
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            color: var(--dlg-on-surface);
+            opacity: .38;
+            cursor: default;
+
+            &::after { display: none; }
+        }
+    }
+
+    // shown
+    &.dlg--open {
+        visibility: visible;
+        opacity: 1;
+        background-color: var(--dlg-scrim);
+        transition: background-color .2s linear, opacity .15s linear;
+
+        .dlg-wrapper {
+            transform: none;
+            transition: transform .4s $ease-decelerate;
+        }
+    }
+
+    &.dlg--pulse .dlg-wrapper { animation: dlgPulse .2s $ease; }
+
+    &.dlg--loading {
+        .dlg-loader { transform: scaleY(1); }
+        .loading-indicator { animation: dlgLoading 1.45s infinite linear; }
+    }
 }
 
 @keyframes dlgPulse {
-	from { transform: scale(1); }
-	50% { transform: scale(1.05); }
-	to { transform: scale(1); }
+    50% { transform: scale(1.02); }
 }
+
 @keyframes dlgLoading {
-	0% {
-		transform: translateX(-100%);
-	}
-	50% {
-		transform: translateX(25%);
-	}
-	100% {
-		transform: translateX(225%);
-	}
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(25%); }
+    100% { transform: translateX(225%); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .du-dialog,
+    .du-dialog .dlg-wrapper,
+    .du-dialog.dlg--open .dlg-wrapper {
+        transition-duration: .01ms;
+    }
+
+    .du-dialog.dlg--pulse .dlg-wrapper { animation: none; }
+}
+
+// themes
+@include meta.load-css('themes/red');
+@include meta.load-css('themes/green');
+@include meta.load-css('themes/blue');
+@include meta.load-css('themes/teal');
+@include meta.load-css('themes/purple');
+@include meta.load-css('themes/indigo');
