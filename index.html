@@ -2,69 +2,215 @@
 title: dmuy - duDialog
 layout: default
 ---
-<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.0/css/bootstrap.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/dmuy/duDialog@1.1.2/dist/duDialog.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/dmuy/duDialog@2.0.0/dist/duDialog.min.css">
 <style type="text/css">
-    .btn { margin-bottom: 8px; }
-    .btn + .btn { margin-left: 8px;  }
+    .demo {
+        padding: 8px 24px 24px;
+        margin-bottom: 32px;
+        color: #1d1b20;
+        background-color: #fef7ff;
+        border-radius: 16px;
+    }
+    .demo.dark { color: #e6e0e9; background-color: #141218; }
+    .demo h3 { font-size: 14px; font-weight: 500; letter-spacing: .1px; margin: 24px 0 12px; color: #49454f; }
+    .demo.dark h3 { color: #cac4d0; }
+    .demo .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .demo .row button, .demo .row select {
+        height: 40px;
+        padding: 0 24px;
+        font: 500 14px/20px Roboto, sans-serif;
+        letter-spacing: .1px;
+        color: #fff;
+        background-color: #65558f;
+        border: 0;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+    .demo.dark .row button { color: #381e72; background-color: #d0bcff; }
+    .demo .row select { padding: 0 16px; color: inherit; background-color: transparent; border: 1px solid #79747e; }
+    .demo.dark .row select option { color: #1d1b20; }
+    .demo .row label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; margin-right: 16px; }
+    #one-fruit .select-sub {
+        display: block;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--dlg-on-surface-variant);
+    }
+    #logger { margin-top: 24px; }
+    #logger span { display: block; font-size: 14px; }
+    #logger textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 8px;
+        padding: 12px 16px;
+        font: 14px/20px monospace;
+        color: inherit;
+        background: transparent;
+        border: 1px solid #79747e;
+        border-radius: 4px;
+        resize: none;
+    }
 </style>
 <h2>Demo</h2>
-<div class="container">
-    <p>Click the buttons below to show dialog:</p>
-    <p id="buttons-wrapper"><button class="btn btn-light" type="button" id="btn1">Default</button><button class="btn btn-primary" type="button" id="btn2">Confirmation</button><button class="btn btn-secondary" type="button" id="btn3">Confirm (No title)</button><button class="btn btn-info"
-            type="button" id="btn4">Single select</button><button class="btn btn-info" type="button" id="btn5">Multiple select</button></p>
+<div class="demo" id="demo">
+    <h3>Appearance</h3>
+    <div class="row">
+        <label><input type="checkbox" id="dark"> Dark mode</label>
+        <label>Theme
+            <select id="theme">
+                <option selected>blue</option>
+                <option>red</option>
+                <option>green</option>
+                <option>teal</option>
+                <option>purple</option>
+                <option>indigo</option>
+            </select>
+        </label>
+    </div>
+
+    <h3>Messages</h3>
+    <div class="row">
+        <button type="button" data-demo="info">Info</button>
+        <button type="button" data-demo="confirm">Confirm</button>
+        <button type="button" data-demo="loading">Confirm with loading</button>
+        <button type="button" data-demo="yesNoCancel">Yes / No / Cancel</button>
+    </div>
+
+    <h3>Selection</h3>
+    <div class="row">
+        <button type="button" data-demo="single">Single selection</button>
+        <button type="button" data-demo="multiple">Multiple selection</button>
+        <button type="button" data-demo="grouped">Grouped selection</button>
+    </div>
+
+    <div id="logger">
+        <span>Log</span>
+        <textarea id="loggerTxt" rows="4" disabled></textarea>
+    </div>
 </div>
-<div id="logger" class="container" style="font-style: italic;"></div><br>
 
 {% capture docu_file %}{% include_relative README.md %}{% endcapture %}
 {{ docu_file | markdownify }}
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/dmuy/duDialog@1.1.2/dist/duDialog.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/dmuy/duDialog@2.0.0/dist/duDialog.min.js"></script>
 <script type="text/javascript">
-$(document).ready(function(){
-    function logger(msg) { $('#logger').html(msg) }
-    
-    var dlg = new duDialog('Title', 'Dialog message', { init: true }),
-        confirmDlg = new duDialog('Confirmation', 'Are you sure you want to proceed?', { 
-            init: true, buttons: duDialog.OK_CANCEL, okText: 'Proceed',
-            callbacks: {
-                okClick: function(){
-                    this.hide();
-                    logger('Proceed button clicked.');
+(function () {
+    function log(message) {
+        document.getElementById('loggerTxt').value = message
+    }
+
+    var fruits = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Bell pepper', 'Bilberry', 'Blackberry', 'Blackcurrant', 'Blood orange', 'Blueberry', 'Boysenberry', 'Breadfruit', 'Canary melon', 'Cantaloupe', 'Cherimoya', 'Cherry', 'Chili pepper', 'Clementine', 'Cloudberry', 'Coconut', 'Cranberry', 'Cucumber', 'Currant', 'Damson', 'Date', 'Dragonfruit', 'Durian', 'Elderberry', 'Feijoa', 'Fig', 'Goji berry', 'Gooseberry', 'Grape', 'Grapefruit', 'Guava', 'Honeydew', 'Huckleberry', 'Jackfruit', 'Jambul', 'Jujube', 'Kiwi fruit', 'Kumquat', 'Lemon', 'Lime', 'Loquat', 'Lychee', 'Mandarine', 'Mango', 'Mulberry', 'Nectarine', 'Olive', 'Orange', 'Papaya', 'Passionfruit', 'Peach', 'Pear', 'Persimmon', 'Pineapple', 'Plum', 'Pomegranate', 'Pomelo', 'Quince', 'Raspberry', 'Redcurrant', 'Satsuma', 'Star fruit', 'Strawberry', 'Tangerine', 'Watermelon'],
+        groupedFruits = [
+            { group: 'Red', items: ['Red apple', 'Blood orange', 'Cherry', 'Cranberry', 'Pink grapefruit', 'Red grape', 'Raspberry', 'Strawberry', 'Watermelon'] },
+            { group: 'Blue', items: ['Blueberry', 'Concord grape', 'Damson plum', 'Honeyberry'] },
+            { group: 'Green', items: ['Avocado', 'Green apple', 'Green grape', 'Green pear', 'Honeydew melon', 'Kiwi'] }
+        ],
+        selectedFruit = null, selectedIds = [], selectedGrouped = []
+
+    // appearance options shared by every dialog
+    function appearance() {
+        var dark = document.getElementById('dark').checked
+
+        duDialog.defaults({ dark: dark, theme: document.getElementById('theme').value })
+        document.getElementById('demo').classList.toggle('dark', dark)
+    }
+
+    var demos = {
+        info: function () {
+            duDialog('Title', 'This is a dialog message.')
+        },
+        confirm: function () {
+            duDialog('Discard draft?', 'The quick brown fox jumps over the lazy dog. Your draft will be permanently deleted and cannot be recovered.', {
+                buttons: duDialog.OK_CANCEL, okText: 'Discard', hideOnAction: true,
+                callbacks: {
+                    okClick: function (e) { log('Discard clicked (' + e.type + ')') },
+                    cancelClick: function () { log('Cancel clicked') }
                 }
-            }
-        }),
-        noTitleDlg = new duDialog(null, 'Are you sure you want to proceed?', { 
-            init: true, buttons: duDialog.OK_CANCEL, okText: 'Proceed',
-            callbacks: {
-                okClick: function(){
-                    this.hide();
-                    logger('Proceed button clicked.');
+            })
+        },
+        loading: function () {
+            duDialog(null, 'This action cannot be undone, proceed?', {
+                buttons: duDialog.OK_CANCEL, okText: 'Proceed', optOutCb: true,
+                callbacks: {
+                    optOutChanged: function (optOut) { log('Opt out: ' + optOut) },
+                    okClick: function () {
+                        var dlg = this
+
+                        dlg.setLoading(true)
+                        log('Proceed clicked, working…')
+                        setTimeout(function () {
+                            dlg.hide()
+                            log('Done')
+                        }, 2000)
+                    }
                 }
-            }
-        }),
-        selectSingle = new duDialog('Select fruit', [{ name: 'Apple', id: 1 }, { name: 'Banana', id: 2 }, { name: 'Mango', id: 3 }, { name: 'Orange', id: 4 }, { name: 'Strawberry', id: 5 }], { 
-            init: true, selection: true, valueField: 'id', textField: 'name',
-            callbacks: {
-                itemSelect: function (e, i) {
-                    logger(i.name + ' selected. Value: ' + this.value);
+            })
+        },
+        yesNoCancel: function () {
+            duDialog(null, 'You have unsaved changes. Save them?', {
+                buttons: duDialog.YES_NO_CANCEL, yesText: 'Save', noText: 'Discard',
+                callbacks: {
+                    yesClick: function () {
+                        var dlg = this
+
+                        dlg.setLoading(true, true)
+                        log('Saving… (Cancel stays enabled)')
+                        setTimeout(function () { dlg.hide(); log('Saved') }, 2000)
+                    },
+                    noClick: function () { this.hide(); log('Discard clicked') }
                 }
-            }
-        }),
-        selectMulti = new duDialog('Select fruits', ['Apple', 'Banana', 'Mango', 'Orange', 'Strawberry'], { 
-            init: true, selection: true, multiple: true,
-            callbacks: {
-                itemSelect: function (e, i) {
-                    logger(this.value.join(', ') + ' selected.');
+            })
+        },
+        single: function () {
+            duDialog('Select fruit', fruits, {
+                id: 'one-fruit', selection: true, confirmSelect: true, allowSearch: true,
+                selectedValue: selectedFruit,
+                callbacks: {
+                    itemSelect: function (e, item) {
+                        selectedFruit = this.value
+                        log('Fruit: ' + item)
+                    },
+                    itemRender: function (item) {
+                        return '<span class="select-item">' + item + '</span><span class="select-sub">A fruit</span>'
+                    }
                 }
-            }
-        });
-    
-    $('#btn1').click(function(){ dlg.show() });
-    $('#btn2').click(function(){ confirmDlg.show() });
-    $('#btn3').click(function(){ noTitleDlg.show() });
-    $('#btn4').click(function(){ selectSingle.show() });
-    $('#btn5').click(function(){ selectMulti.show() });
-});
+            })
+        },
+        multiple: function () {
+            duDialog('Select fruits',
+                [{ id: 1, name: 'Apple' }, { id: 2, name: 'Banana' }, { id: 3, name: 'Mango' }, { id: 4, name: 'Orange' }, { id: 5, name: 'Strawberry' }], {
+                selection: true, multiple: true, allowSearch: true, valueField: 'id', textField: 'name',
+                maxSelect: 3, selectedValue: selectedIds,
+                callbacks: {
+                    itemSelect: function (e, items) {
+                        selectedIds = this.value
+                        log('Fruits: ' + items.map(function (x) { return x.name }).join(', ') + ' (ids ' + this.value.join(', ') + ')')
+                    },
+                    minRequired: function (min) { log('Select at least ' + min) },
+                    maxReached: function (max) { log('Up to ' + max + ' fruits') }
+                }
+            })
+        },
+        grouped: function () {
+            duDialog('Select fruits', groupedFruits, {
+                selection: true, multiple: true, allowSearch: true,
+                selectedValue: selectedGrouped,
+                callbacks: {
+                    itemSelect: function (e, items) {
+                        selectedGrouped = items
+                        log('Fruits: ' + items.join(', '))
+                    }
+                }
+            })
+        }
+    }
+
+    document.getElementById('dark').addEventListener('change', appearance)
+    document.getElementById('theme').addEventListener('change', appearance)
+    document.getElementById('demo').addEventListener('click', function (e) {
+        var demo = e.target.closest('[data-demo]')
+
+        if (demo) demos[demo.getAttribute('data-demo')]()
+    })
+})()
 </script>
